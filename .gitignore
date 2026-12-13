@@ -1,0 +1,39 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environment
+venv/
+env/
+.venv/
+
+# Flask
+instance/
+*.log
+
+# Uploaded files
+uploads/*
+!uploads/.gitkeep
+
+# Temporary files
+*.tmp
+.DS_Store
+Thumbs.db
+models/imager_1_pro/
+# Training datasets
+dataset/
+
+# VS Code settings
+.vscode/
+
+# Training and testing scripts
+train_audio_model.py
+test_audio_model.py
+test_audio_eval.py

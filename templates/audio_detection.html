@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Audio Deepfake Detection | TruthLens AI</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0b1020;
+            color: white;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #64d8ff;
+            margin-bottom: 15px;
+            font-size: 30px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #b8c2d8;
+            margin-bottom: 35px;
+            line-height: 1.6;
+        }
+
+        .upload-box {
+            background: #151d33;
+            border: 2px dashed #64d8ff;
+            border-radius: 18px;
+            padding: 45px 25px;
+            text-align: center;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.25);
+        }
+
+        .upload-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .upload-box h2 {
+            color: #ffffff;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            color: #b8c2d8;
+            line-height: 1.6;
+        }
+
+        input[type="file"] {
+            display: block;
+            margin: 25px auto;
+            max-width: 100%;
+            color: white;
+            padding: 10px;
+            background: #202b45;
+            border-radius: 8px;
+        }
+
+        button {
+            background: #64d8ff;
+            color: #0b1020;
+            border: none;
+            padding: 14px 35px;
+            border-radius: 9px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #38bdf8;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .formats {
+            margin-top: 25px;
+            color: #aab5cc;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 30px;
+            color: #64d8ff;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .back:hover {
+            color: white;
+        }
+
+        .message {
+            background: #7f1d1d;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .info-box {
+            background: #151d33;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 25px;
+            color: #b8c2d8;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .info-box strong {
+            color: #64d8ff;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 25px 15px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .upload-box {
+                padding: 35px 15px;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🎙️ Audio Deepfake Detection</h1>
+
+    <p class="subtitle">
+        Analyze audio recordings using AI to identify potentially
+        genuine or AI-generated voices.
+    </p>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="upload-box">
+
+        <div class="upload-icon">🎧</div>
+
+        <h2>Upload Your Audio</h2>
+
+        <p class="description">
+            Select an audio recording from your device
+            to start the deepfake analysis.
+        </p>
+
+        <form action="{{ url_for('detect_audio_route') }}"
+              method="POST"
+              enctype="multipart/form-data"
+              id="audioForm">
+
+            <input
+                type="file"
+                name="audio"
+                accept=".wav,.mp3,.flac,.ogg,.m4a,audio/*"
+                required
+                id="audioFile"
+            >
+
+            <button type="submit" id="analyzeButton">
+                Analyze Audio
+            </button>
+
+        </form>
+
+        <p class="formats">
+            Supported formats: WAV, MP3, FLAC, OGG, M4A
+            <br>
+            Please upload a valid audio recording.
+        </p>
+
+    </div>
+
+    <div class="info-box">
+        <strong>About Audio Detection</strong>
+        <br><br>
+        TruthLens AI uses an AI-based audio detection model
+        to analyze voice recordings and identify signs of
+        synthetic or manipulated speech.
+        <br><br>
+        Detection results are model estimates and should not
+        be treated as absolute proof.
+    </div>
+
+    <a href="{{ url_for('dashboard') }}" class="back">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+<script>
+    const audioForm = document.getElementById("audioForm");
+    const audioFile = document.getElementById("audioFile");
+    const analyzeButton = document.getElementById("analyzeButton");
+
+    audioForm.addEventListener("submit", function(event) {
+
+        if (!audioFile.files.length) {
+            event.preventDefault();
+            alert("Please select an audio file first.");
+            return;
+        }
+
+        analyzeButton.textContent = "Analyzing Audio...";
+        analyzeButton.disabled = true;
+
+    });
+</script>
+
+</body>
+</html>

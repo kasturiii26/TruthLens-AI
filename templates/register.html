@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | TruthLens AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head><body><nav class="navbar">
+    <h2>🛡 TruthLens AI</h2>
+    <a href="/">Home</a>
+</nav><section class="auth-container"><div class="auth-box">
+
+    <h1>TruthLens <span>AI</span></h1>
+    <h2>Create Account</h2>
+    <p>Join TruthLens AI today</p>
+
+    <form action="/register" method="POST">
+
+        <input type="text" name="name"
+               placeholder="Full Name" required>
+
+        <input type="email" name="email"
+               placeholder="Email Address" required>
+
+        <input type="password" name="password"
+               placeholder="Create Password" required>
+
+        <input type="password" name="confirm_password"
+               placeholder="Confirm Password" required>
+
+        <button type="submit">Create Account</button>
+
+    </form>
+
+    <p>Already have an account?
+        <a href="/login">Login</a>
+    </p>
+
+</div>
+
+</section></body>
+</html>

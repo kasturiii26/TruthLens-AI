@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Audio Analysis Result | TruthLens AI</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0b1020;
+            color: white;
+            min-height: 100vh;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #64d8ff;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #b8c2d8;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: #151d33;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 22px;
+        }
+
+        .result {
+            text-align: center;
+        }
+
+        .result h2 {
+            font-size: 28px;
+            margin: 15px 0;
+        }
+
+        .fake-result {
+            color: #ff7777;
+        }
+
+        .real-result {
+            color: #64e6a5;
+        }
+
+        .unknown-result {
+            color: #ffd166;
+        }
+
+        .result p {
+            color: #b8c2d8;
+            line-height: 1.6;
+        }
+
+        .audio-player {
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        h3 {
+            color: #64d8ff;
+            margin-bottom: 20px;
+        }
+
+        .score-row {
+            margin-bottom: 22px;
+        }
+
+        .score-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 9px;
+            color: #dce6f5;
+            gap: 10px;
+        }
+
+        progress {
+            width: 100%;
+            height: 14px;
+            border: none;
+            border-radius: 20px;
+            overflow: hidden;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        progress::-webkit-progress-bar {
+            background: #26334e;
+            border-radius: 20px;
+        }
+
+        progress.fake-progress::-webkit-progress-value {
+            background: #ff6262;
+            border-radius: 20px;
+        }
+
+        progress.real-progress::-webkit-progress-value {
+            background: #36d99a;
+            border-radius: 20px;
+        }
+
+        progress.fake-progress::-moz-progress-bar {
+            background: #ff6262;
+            border-radius: 20px;
+        }
+
+        progress.real-progress::-moz-progress-bar {
+            background: #36d99a;
+            border-radius: 20px;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .detail-box {
+            background: #202b45;
+            padding: 16px;
+            border-radius: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .detail-box span {
+            display: block;
+            color: #9eabc4;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .detail-box strong {
+            color: white;
+            font-size: 16px;
+        }
+
+        .reliability-green {
+            color: #36d99a !important;
+        }
+
+        .reliability-orange {
+            color: #ffb454 !important;
+        }
+
+        .reliability-red {
+            color: #ff7777 !important;
+        }
+
+        .explanation {
+            color: #cbd5e1;
+            line-height: 1.8;
+            white-space: pre-line;
+        }
+
+        .notice {
+            color: #aab5cc;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-top: 15px;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .btn {
+            display: inline-block;
+            text-decoration: none;
+            padding: 13px 25px;
+            border-radius: 9px;
+            font-weight: bold;
+            background: #64d8ff;
+            color: #0b1020;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background: #38bdf8;
+            transform: translateY(-2px);
+        }
+
+        .secondary {
+            background: #26334e;
+            color: white;
+        }
+
+        .secondary:hover {
+            background: #354563;
+        }
+
+        @media (max-width: 600px) {
+            .details {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                text-align: center;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🎙️ Audio Analysis Result</h1>
+
+    <p class="subtitle">
+        TruthLens AI – Deepfake Detection System
+    </p>
+
+
+    <!-- DETECTION RESULT -->
+
+    <div class="card result">
+
+        <h3>Detection Result</h3>
+
+        <h2 class="{% if 'Fake' in result or 'Spoof' in result %}fake-result{% elif 'Real' in result or 'Bonafide' in result %}real-result{% else %}unknown-result{% endif %}">
+            {{ result }}
+        </h2>
+
+        <p>
+            Model confidence score:
+            <strong>{{ confidence }}%</strong>
+        </p>
+
+        <audio controls class="audio-player">
+            <source src="{{ url_for('uploaded_image', filename=filename) }}">
+            Your browser does not support audio playback.
+        </audio>
+
+    </div>
+
+
+    <!-- DETECTION SCORES -->
+
+    <div class="card">
+
+        <h3>📊 Detection Scores</h3>
+
+        <div class="score-row">
+
+            <div class="score-label">
+                <span>Potentially Fake / Spoof</span>
+                <strong>{{ fake_score }}%</strong>
+            </div>
+
+            <progress
+                class="fake-progress"
+                value="{{ fake_score }}"
+                max="100">
+            </progress>
+
+        </div>
+
+
+        <div class="score-row">
+
+            <div class="score-label">
+                <span>Potentially Real / Bonafide</span>
+                <strong>{{ real_score }}%</strong>
+            </div>
+
+            <progress
+                class="real-progress"
+                value="{{ real_score }}"
+                max="100">
+            </progress>
+
+        </div>
+
+        <p class="notice">
+            These are model scores, not calibrated probabilities.
+            They indicate the model's relative classification output.
+        </p>
+
+    </div>
+
+
+    <!-- AUDIO INFORMATION -->
+
+    <div class="card">
+
+        <h3>📁 Audio Information</h3>
+
+        <div class="details">
+
+            <div class="detail-box">
+                <span>File Name</span>
+                <strong>{{ filename }}</strong>
+            </div>
+
+            <div class="detail-box">
+                <span>File Size</span>
+                <strong>{{ file_size }} KB</strong>
+            </div>
+
+            <div class="detail-box">
+                <span>Analysis Date</span>
+                <strong>{{ analyzed_at }}</strong>
+            </div>
+
+            <div class="detail-box">
+
+                <span>Detection Reliability</span>
+
+                <strong class="{% if reliability == 'High' %}reliability-green{% elif reliability == 'Moderate' %}reliability-orange{% else %}reliability-red{% endif %}">
+                    {{ reliability }}
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- GROQ AI EXPLANATION -->
+
+    <div class="card">
+
+        <h3>🤖 Groq AI Analysis Explanation</h3>
+
+        <p class="explanation">
+            {{ explanation }}
+        </p>
+
+    </div>
+
+
+    <!-- NAVIGATION BUTTONS -->
+
+    <div class="buttons">
+
+        <a href="{{ url_for('audio_detection') }}" class="btn">
+            Analyze Another Audio
+        </a>
+
+        <a href="{{ url_for('dashboard') }}" class="btn secondary">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Image Detection | TruthLens AI</title>
+
+<style>
+    body {
+        background: #0b1020;
+        color: white;
+        font-family: Arial, sans-serif;
+        margin: 0;
+    }
+
+    .navbar {
+        background: #151b31;
+        padding: 18px 6%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .navbar h2 {
+        color: #a78bfa;
+    }
+
+    .navbar a {
+        color: white;
+        text-decoration: none;
+    }
+
+    .container {
+        max-width: 750px;
+        margin: 60px auto;
+        padding: 35px;
+        background: #171f38;
+        border: 1px solid #343d5d;
+        border-radius: 18px;
+        text-align: center;
+    }
+
+    h1 span {
+        color: #a78bfa;
+    }
+
+    .upload-box {
+        border: 2px dashed #8b5cf6;
+        padding: 35px;
+        margin-top: 30px;
+        border-radius: 15px;
+    }
+
+    input[type="file"] {
+        margin: 20px;
+        color: white;
+        max-width: 100%;
+    }
+
+    button {
+        background: linear-gradient(90deg, #7c3aed, #4f46e5);
+        color: white;
+        border: none;
+        padding: 13px 30px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    button:hover {
+        opacity: 0.85;
+    }
+
+    #preview {
+        max-width: 100%;
+        max-height: 300px;
+        margin-top: 20px;
+        border-radius: 12px;
+        display: none;
+    }
+
+    .note {
+        color: #b8bfd3;
+        font-size: 14px;
+    }
+
+    .flash {
+        color: #fca5a5;
+        margin: 15px;
+    }
+</style>
+
+</head><body><nav class="navbar">
+    <h2>🛡 TruthLens AI</h2>
+    <a href="{{ url_for('dashboard') }}">← Back to Dashboard</a>
+</nav>
+
+<div class="container">
+
+    <h1>Image <span>Deepfake Detection</span></h1>
+    <p>Upload an image to analyze possible AI manipulation.</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="flash">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form action="{{ url_for('detect_image') }}"
+          method="POST"
+          enctype="multipart/form-data">
+
+        <div class="upload-box">
+
+            <h3>📷 Upload Your Image</h3>
+
+            <input
+                type="file"
+                name="image"
+                id="imageInput"
+                accept=".jpg,.jpeg,.png"
+                required
+            >
+
+            <br>
+
+            <img id="preview" alt="Image Preview">
+
+            <br><br>
+
+            <button type="submit">Analyze Image</button>
+
+        </div>
+
+    </form>
+
+    <p class="note">
+        Supported formats: JPG, JPEG and PNG.
+        Maximum size: 10 MB.
+    </p>
+
+</div>
+
+<script>
+    const imageInput = document.getElementById("imageInput");
+    const preview = document.getElementById("preview");
+
+    imageInput.addEventListener("change", function () {
+
+        const file = this.files[0];
+
+        if (file) {
+
+            if (!["image/jpeg", "image/png"].includes(file.type)) {
+                alert("Please select a JPG or PNG image.");
+                this.value = "";
+                preview.style.display = "none";
+                return;
+            }
+
+            preview.src = URL.createObjectURL(file);
+            preview.style.display = "block";
+        }
+
+    });
+</script>
+
+</body>
+</html>

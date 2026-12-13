@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Login | TruthLens AI</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+</head><body><nav class="navbar">
+    <h2>🛡 TruthLens AI</h2>
+    <a href="/">Home</a>
+</nav>
+
+<section class="auth-container">
+
+    <div class="auth-box">
+
+        <h1>🛡 TruthLens <span>AI</span></h1>
+
+        <h2>Welcome Back!</h2>
+
+        <p>Sign in to continue</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p style="color:#a78bfa;">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <form action="/login" method="POST">
+
+            <input type="email"
+                   name="email"
+                   placeholder="Email Address"
+                   required>
+
+            <input type="password"
+                   name="password"
+                   placeholder="Password"
+                   required>
+
+            <button type="submit">Login</button>
+
+        </form>
+
+        <p>
+            Don't have an account?
+            <a href="/register">Register</a>
+        </p>
+
+    </div>
+
+</section>
+
+</body>
+</html>

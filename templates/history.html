@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detection History | TruthLens AI</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0b0718;
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 35px 6%;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .logo {
+            color: #b99aff;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            color: white;
+            background: #25183e;
+            padding: 11px 20px;
+            border-radius: 8px;
+        }
+
+        .back-btn:hover {
+            background: #7547bd;
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #aaa2bd;
+            margin-bottom: 30px;
+        }
+
+        .history-card {
+            background: #171027;
+            border: 1px solid #35234f;
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .file-name {
+            font-size: 17px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .badge {
+            padding: 7px 13px;
+            border-radius: 20px;
+            background: #33234e;
+            color: #c8aaff;
+            font-size: 12px;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .detail-box {
+            background: #211735;
+            padding: 13px;
+            border-radius: 9px;
+        }
+
+        .label {
+            color: #aaa2bd;
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .value {
+            font-size: 15px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .fake {
+            color: #ff7777;
+        }
+
+        .real {
+            color: #6ee7a0;
+        }
+
+        .neutral {
+            color: #d4b5ff;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .open-btn {
+            display: inline-block;
+            text-decoration: none;
+            background: #7547bd;
+            color: white;
+            padding: 10px 17px;
+            border-radius: 7px;
+            font-size: 13px;
+        }
+
+        .open-btn:hover {
+            background: #9365db;
+        }
+
+        details {
+            margin-top: 18px;
+            border-top: 1px solid #35234f;
+            padding-top: 15px;
+            color: #c9bfdc;
+        }
+
+        summary {
+            cursor: pointer;
+            color: #c5a4ff;
+            font-weight: bold;
+        }
+
+        .explanation {
+            margin-top: 12px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .empty {
+            text-align: center;
+            background: #171027;
+            border: 1px solid #35234f;
+            border-radius: 14px;
+            padding: 55px 20px;
+            color: #aaa2bd;
+        }
+
+        .empty h2 {
+            color: white;
+            margin-bottom: 12px;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 22px 5%;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <div class="logo">TruthLens AI</div>
+        <a href="{{ url_for('dashboard') }}" class="back-btn">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <h1>Detection History</h1>
+    <p class="subtitle">
+        Review your previously analyzed images, videos and audio files.
+    </p>
+
+    {% if history_records %}
+
+        {% for record in history_records %}
+
+            <div class="history-card">
+
+                <div class="card-top">
+                    <div class="file-name">
+                        {{ record.file_name }}
+                    </div>
+
+                    <span class="badge">
+                        {{ record.detection_type }} Detection
+                    </span>
+                </div>
+
+                <div class="details">
+
+                    <div class="detail-box">
+                        <div class="label">Detection Result</div>
+
+                        <div class="value
+                            {% if 'fake' in record.result|lower %}
+                                fake
+                            {% elif 'real' in record.result|lower %}
+                                real
+                            {% else %}
+                                neutral
+                            {% endif %}">
+                            {{ record.result }}
+                        </div>
+                    </div>
+
+                    <div class="detail-box">
+                        <div class="label">Confidence</div>
+                        <div class="value">
+                            {{ record.confidence }}%
+                        </div>
+                    </div>
+
+                    <div class="detail-box">
+                        <div class="label">Real Probability</div>
+                        <div class="value real">
+                            {{ record.real_probability }}%
+                        </div>
+                    </div>
+
+                    <div class="detail-box">
+                        <div class="label">Fake Probability</div>
+                        <div class="value fake">
+                            {{ record.fake_probability }}%
+                        </div>
+                    </div>
+
+                    <div class="detail-box">
+                        <div class="label">Date & Time</div>
+                        <div class="value">
+                            {{ record.analyzed_at }}
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="actions">
+                    <a class="open-btn"
+                       href="{{ url_for('uploaded_image', filename=record.stored_file) }}"
+                       target="_blank">
+                        Open Uploaded File
+                    </a>
+                </div>
+
+                <details>
+                    <summary>View AI Explanation</summary>
+
+                    <div class="explanation">
+                        {{ record.explanation or "No explanation available." }}
+                    </div>
+                </details>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+            <h2>No Detection History Yet</h2>
+            <p>Your analyzed files will appear here.</p>
+        </div>
+
+    {% endif %}
+
+</body>
+</html>

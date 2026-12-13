@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Analysis Result | TruthLens AI</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #080b1c, #15112e, #251447);
+            color: white;
+            min-height: 100vh;
+            padding: 25px;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 30px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            margin-bottom: 35px;
+        }
+
+        .logo {
+            color: #c9aaff;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .navbar a {
+            text-decoration: none;
+            color: white;
+            background: #7047c9;
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        .page-heading {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .page-heading h1 {
+            font-size: 34px;
+            color: #d7c2ff;
+            margin-bottom: 10px;
+        }
+
+        .page-heading p {
+            color: #aaa4c5;
+        }
+
+        /* MAIN CARD */
+
+        .main-card {
+            background: rgba(255,255,255,0.065);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 22px;
+            padding: 30px;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.3);
+        }
+
+        /* RESULT */
+
+        .result-section {
+            text-align: center;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .result-icon {
+            font-size: 45px;
+            margin-bottom: 12px;
+        }
+
+        .result-section h2 {
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .fake {
+            color: #ff777f;
+        }
+
+        .real {
+            color: #70e5a0;
+        }
+
+        .inconclusive {
+            color: #ffc66d;
+        }
+
+        .confidence-badge {
+            display: inline-block;
+            padding: 12px 25px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            color: #d9c9ff;
+            font-size: 17px;
+        }
+
+        /* CONTENT GRID */
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .section-card {
+            background: rgba(255,255,255,0.045);
+            padding: 23px;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.09);
+        }
+
+        .section-title {
+            color: #d0b5ff;
+            font-size: 21px;
+            margin-bottom: 20px;
+        }
+
+        /* IMAGE */
+
+        .image-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 14px;
+            background: #080b1c;
+        }
+
+        .image-container img {
+            width: 100%;
+            max-height: 340px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .scan-line {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 3px;
+            background: #a77aff;
+            box-shadow: 0 0 18px #a77aff;
+            animation: scan 3s ease-in-out infinite;
+            opacity: 0.8;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        .filename {
+            color: #aaa4c5;
+            margin-top: 12px;
+            font-size: 13px;
+            word-break: break-all;
+        }
+
+        /* PROBABILITY */
+
+        .probability {
+            margin-bottom: 28px;
+        }
+
+        .probability-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .bar {
+            height: 13px;
+            background: rgba(255,255,255,0.12);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 0;
+            border-radius: 20px;
+            transition: width 1.5s ease;
+        }
+
+        .real-bar {
+            background: linear-gradient(90deg, #20c997, #70e5a0);
+        }
+
+        .fake-bar {
+            background: linear-gradient(90deg, #e74c65, #ff8181);
+        }
+
+        /* RELIABILITY */
+
+        .reliability-card {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .reliability-card h3 {
+            color: #d0b5ff;
+            margin-bottom: 12px;
+        }
+
+        .reliability-value {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .green { color: #70e5a0; }
+        .orange { color: #ffc66d; }
+        .red { color: #ff777f; }
+
+        .reliability-card p {
+            color: #aaa4c5;
+            font-size: 13px;
+            margin-top: 10px;
+            line-height: 1.6;
+        }
+
+        /* GROQ AI EXPLANATION */
+
+        .explanation-card {
+            margin-top: 35px;
+            border-radius: 22px;
+            overflow: hidden;
+            background: linear-gradient(
+                135deg,
+                rgba(80,55,170,0.30),
+                rgba(30,35,100,0.35)
+            );
+            border: 2px solid #9270ff;
+            box-shadow:
+                0 0 15px rgba(140,100,255,0.35),
+                0 0 35px rgba(100,70,200,0.15);
+        }
+
+        .explanation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 22px 28px;
+            background: rgba(100,75,200,0.20);
+            border-bottom: 1px solid rgba(180,150,255,0.15);
+        }
+
+        .explanation-header h2 {
+            color: #f0eaff;
+            font-size: 24px;
+        }
+
+        .powered-badge {
+            background: rgba(150,110,255,0.18);
+            color: #e0caff;
+            padding: 10px 17px;
+            border-radius: 25px;
+            border: 1px solid #9470ff;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .explanation-body {
+            display: grid;
+            grid-template-columns: 230px 1fr;
+            gap: 25px;
+            padding: 28px;
+        }
+
+        /* ROBOT SIDE */
+
+        .robot-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-right: 1px solid rgba(180,150,255,0.35);
+            padding-right: 22px;
+        }
+
+        .robot-icon {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: radial-gradient(
+                circle,
+                rgba(120,90,255,0.35),
+                rgba(50,40,120,0.12)
+            );
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 85px;
+            margin-bottom: 25px;
+            box-shadow: 0 0 25px rgba(120,90,255,0.2);
+        }
+
+        .key-takeaway {
+            width: 100%;
+            padding: 17px;
+            border-radius: 15px;
+            background: rgba(120,80,220,0.16);
+            border: 1px solid #9367ff;
+        }
+
+        .key-takeaway h3 {
+            color: #c99cff;
+            font-size: 17px;
+            margin-bottom: 10px;
+        }
+
+        .key-takeaway p {
+            color: #e5dcff;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* EXPLANATION TEXT */
+
+        .explanation-content {
+            color: #e8e5f5;
+            font-size: 16px;
+            line-height: 1.9;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .ai-label {
+            display: inline-block;
+            margin: 0 28px 22px;
+            padding: 9px 15px;
+            border-radius: 25px;
+            background: rgba(150,110,230,0.18);
+            color: #d4bdff;
+            font-size: 13px;
+        }
+
+        /* IMAGE DETAILS */
+
+        .details-card {
+            margin-top: 25px;
+            padding: 25px;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.045);
+            border: 1px solid rgba(255,255,255,0.09);
+        }
+
+        .details-card h2 {
+            color: #d0b5ff;
+            margin-bottom: 20px;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .detail-item {
+            background: rgba(255,255,255,0.06);
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .detail-item span {
+            display: block;
+            color: #aaa4c5;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .detail-item strong {
+            color: white;
+            font-size: 15px;
+            word-break: break-word;
+        }
+
+        /* RECOMMENDATION */
+
+        .recommendation {
+            margin-top: 25px;
+            padding: 22px;
+            background: rgba(115,85,190,0.15);
+            border-radius: 14px;
+        }
+
+        .recommendation h3 {
+            color: #d0b5ff;
+            margin-bottom: 12px;
+        }
+
+        .recommendation p {
+            color: #ded9ed;
+            line-height: 1.7;
+        }
+
+        .disclaimer {
+            margin-top: 20px;
+            color: #9992ae;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        /* BUTTONS */
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 14px 25px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: white;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .primary-btn {
+            background: linear-gradient(135deg, #9363ed, #623bb7);
+        }
+
+        .secondary-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .btn:hover {
+            transform: translateY(-4px);
+            opacity: 0.9;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 35px;
+            color: #88819f;
+            font-size: 13px;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 750px) {
+
+            body {
+                padding: 15px;
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .main-card {
+                padding: 17px;
+            }
+
+            .page-heading h1 {
+                font-size: 27px;
+            }
+
+            .result-section h2 {
+                font-size: 24px;
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .explanation-body {
+                grid-template-columns: 1fr;
+                padding: 20px;
+            }
+
+            .robot-section {
+                border-right: none;
+                border-bottom: 1px solid rgba(180,150,255,0.25);
+                padding-right: 0;
+                padding-bottom: 22px;
+            }
+
+            .robot-icon {
+                width: 110px;
+                height: 110px;
+                font-size: 65px;
+            }
+
+            .key-takeaway {
+                max-width: 300px;
+            }
+
+            .explanation-header {
+                padding: 20px;
+            }
+
+            .explanation-header h2 {
+                font-size: 20px;
+            }
+
+            .explanation-content {
+                font-size: 14px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+
+    <nav class="navbar">
+
+        <div class="logo">
+            🛡 TruthLens AI
+        </div>
+
+        <a href="{{ url_for('logout') }}">Logout</a>
+
+    </nav>
+
+
+    <div class="container">
+
+        <div class="page-heading">
+
+            <h1>AI Detection Analysis</h1>
+
+            <p>
+                Advanced Image Deepfake Detection System
+            </p>
+
+        </div>
+
+
+        <div class="main-card">
+
+
+            <!-- DETECTION RESULT -->
+
+            <div class="result-section">
+
+                {% if confidence < 60 %}
+
+                    <div class="result-icon">⚠️</div>
+
+                    <h2 class="inconclusive">
+                        Inconclusive Prediction
+                    </h2>
+
+                {% elif fake_probability > real_probability %}
+
+                    <div class="result-icon">⚠️</div>
+
+                    <h2 class="fake">
+                        Potentially Fake Image
+                    </h2>
+
+                {% else %}
+
+                    <div class="result-icon">✓</div>
+
+                    <h2 class="real">
+                        Potentially Real Image
+                    </h2>
+
+                {% endif %}
+
+
+                <div class="confidence-badge">
+
+                    Model Confidence:
+                    <strong>{{ confidence }}%</strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- IMAGE AND ANALYSIS -->
+
+            <div class="content-grid">
+
+
+                <!-- IMAGE -->
+
+                <div class="section-card">
+
+                    <h3 class="section-title">
+                        🖼 Uploaded Image
+                    </h3>
+
+                    <div class="image-container">
+
+                        <img
+                            src="{{ url_for('uploaded_image', filename=filename) }}"
+                            alt="Uploaded Image"
+                            class="uploaded-image"
+                        >
+
+                        <div class="scan-line"></div>
+
+                    </div>
+
+                    <p class="filename">
+                        {{ filename }}
+                    </p>
+
+                </div>
+
+
+                <!-- PROBABILITY -->
+
+                <div class="section-card">
+
+                    <h3 class="section-title">
+                        📊 AI Probability Analysis
+                    </h3>
+
+
+                    <!-- REAL PROBABILITY -->
+
+                    <div class="probability">
+
+                        <div class="probability-header">
+
+                            <span>🟢 Real Probability</span>
+
+                            <strong>{{ real_probability }}%</strong>
+
+                        </div>
+
+                        <div class="bar">
+
+                            <div
+                                class="bar-fill real-bar"
+                                data-probability="{{ real_probability }}">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- FAKE PROBABILITY -->
+
+                    <div class="probability">
+
+                        <div class="probability-header">
+
+                            <span>🔴 Fake Probability</span>
+
+                            <strong>{{ fake_probability }}%</strong>
+
+                        </div>
+
+                        <div class="bar">
+
+                            <div
+                                class="bar-fill fake-bar"
+                                data-probability="{{ fake_probability }}">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- CONFIDENCE INDICATOR -->
+
+                    <div class="reliability-card">
+
+                        <h3>🎯 Prediction Confidence Band</h3>
+
+                        {% if reliability == "High" %}
+
+                            <div class="reliability-value green">
+                                ● High
+                            </div>
+
+                        {% elif reliability == "Moderate" %}
+
+                            <div class="reliability-value orange">
+                                ● Moderate
+                            </div>
+
+                        {% else %}
+
+                            <div class="reliability-value red">
+                                ● Low
+                            </div>
+
+                        {% endif %}
+
+                        <p>
+                            This band is based on the model's prediction
+                            confidence. It does not represent verified
+                            real-world accuracy.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- GROQ AI EXPLANATION -->
+
+            <div class="explanation-card">
+
+                <div class="explanation-header">
+
+                    <h2>✨ AI Explanation by Groq AI</h2>
+
+                    <span class="powered-badge">
+                        ⚡ Powered by Groq AI
+                    </span>
+
+                </div>
+
+
+                <div class="explanation-body">
+
+
+                    <!-- ROBOT AND KEY TAKEAWAY -->
+
+                    <div class="robot-section">
+
+                        <div class="robot-icon">
+                            🤖
+                        </div>
+
+                        <div class="key-takeaway">
+
+                            <h3>💡 Key Takeaway</h3>
+
+                            {% if confidence < 60 %}
+
+                                <p>
+                                    The prediction is inconclusive.
+                                    Independent verification is recommended.
+                                </p>
+
+                            {% elif fake_probability > real_probability %}
+
+                                <p>
+                                    The model indicates potential manipulation.
+                                    Verify the original source before trusting
+                                    or sharing the image.
+                                </p>
+
+                            {% else %}
+
+                                <p>
+                                    The model predicts that this image is
+                                    potentially real. Always verify important
+                                    information using reliable sources.
+                                </p>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- GROQ EXPLANATION -->
+
+                    <div class="explanation-content">
+
+                        {% if explanation %}
+                            {{ explanation }}
+                        {% else %}
+                            AI explanation could not be generated. Please try again.
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <div class="ai-label">
+                    ✨ AI-generated analysis
+                </div>
+
+            </div>
+
+
+            <!-- IMAGE TECHNICAL DETAILS -->
+
+            <div class="details-card">
+
+                <h2>🔍 Image Technical Information</h2>
+
+                <div class="details-grid">
+
+                    <div class="detail-item">
+
+                        <span>Image Format</span>
+
+                        <strong>{{ image_format }}</strong>
+
+                    </div>
+
+                    <div class="detail-item">
+
+                        <span>Image Resolution</span>
+
+                        <strong>
+                            {{ image_width }} × {{ image_height }} pixels
+                        </strong>
+
+                    </div>
+
+                    <div class="detail-item">
+
+                        <span>File Size</span>
+
+                        <strong>{{ file_size }} KB</strong>
+
+                    </div>
+
+                    <div class="detail-item">
+
+                        <span>Analysis Date</span>
+
+                        <strong>{{ analyzed_at }}</strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- RECOMMENDATION -->
+
+            <div class="recommendation">
+
+                <h3>💡 AI Recommendation</h3>
+
+                {% if confidence < 60 %}
+
+                    <p>
+                        The prediction is inconclusive because the
+                        model probabilities are close. Do not rely
+                        on this result alone. Consider independent
+                        verification.
+                    </p>
+
+                {% elif fake_probability > real_probability %}
+
+                    <p>
+                        The model indicates that this image is more
+                        similar to fake images in its training dataset.
+                        Further independent verification is recommended.
+                    </p>
+
+                {% else %}
+
+                    <p>
+                        The model indicates that this image is more
+                        similar to real images in its training dataset.
+                        Verify the original source before trusting it.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- DISCLAIMER -->
+
+            <p class="disclaimer">
+
+                Disclaimer: TruthLens AI is an AI-based experimental
+                deepfake detection system. Its predictions may contain
+                errors. Model confidence is not proof of authenticity
+                or actual detection accuracy.
+
+            </p>
+
+
+            <!-- BUTTONS -->
+
+            <div class="buttons">
+
+                <a
+                    href="{{ url_for('image_detection') }}"
+                    class="btn primary-btn">
+
+                    🔍 Analyze Another Image
+
+                </a>
+
+
+                <a
+                    href="{{ url_for('dashboard') }}"
+                    class="btn secondary-btn">
+
+                    ← Back to Dashboard
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <footer>
+
+        © 2026 TruthLens AI | GenAI System for Deepfake Detection
+
+    </footer>
+
+
+    <!-- PROBABILITY BAR ANIMATION -->
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const bars = document.querySelectorAll(".bar-fill");
+
+            bars.forEach(function (bar) {
+
+                const probability = parseFloat(
+                    bar.dataset.probability
+                );
+
+                if (!isNaN(probability)) {
+
+                    const safeProbability = Math.min(
+                        100,
+                        Math.max(0, probability)
+                    );
+
+                    bar.style.width = safeProbability + "%";
+
+                }
+
+            });
+
+        });
+
+    </script>
+
+</body>
+
+</html>

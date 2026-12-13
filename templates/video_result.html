@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Video Detection Result | TruthLens AI</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0b1020;
+            color: white;
+            min-height: 100vh;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #60a5fa;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #aab4c8;
+        }
+
+        .card {
+            background: #151d32;
+            border: 1px solid #263653;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .result-heading {
+            text-align: center;
+        }
+
+        .result-heading h2 {
+            font-size: 27px;
+            margin-bottom: 12px;
+        }
+
+        .fake {
+            color: #f87171;
+        }
+
+        .real {
+            color: #4ade80;
+        }
+
+        .result-heading p {
+            color: #aab4c8;
+            line-height: 1.6;
+        }
+
+        .section-title {
+            font-size: 20px;
+            margin-bottom: 22px;
+            color: #60a5fa;
+        }
+
+        /* METRICS */
+
+        .metric {
+            margin-bottom: 22px;
+        }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 9px;
+            color: #e2e8f0;
+        }
+
+        /* PROBABILITY BARS */
+
+        .bar {
+            height: 12px;
+            background: #27344d;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 0;
+            border-radius: 20px;
+            transition: width 1.5s ease;
+        }
+
+        .real-bar {
+            background: #4ade80;
+        }
+
+        .fake-bar {
+            background: #f87171;
+        }
+
+        /* DETAILS */
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .detail-box {
+            background: #202b43;
+            padding: 18px;
+            border-radius: 10px;
+        }
+
+        .detail-box p {
+            color: #aab4c8;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .detail-box h3 {
+            font-size: 21px;
+        }
+
+        /* AI EXPLANATION */
+
+        .explanation {
+            color: #d1d5db;
+            line-height: 1.8;
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+        }
+
+        .note {
+            color: #9ca3af;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-top: 18px;
+        }
+
+        /* BUTTONS */
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .btn {
+            text-decoration: none;
+            padding: 13px 24px;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .secondary {
+            background: #263653;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            opacity: 0.9;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 550px) {
+
+            .details {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 26px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <h1>TruthLens AI</h1>
+
+        <p>AI-Powered Video Deepfake Detection</p>
+
+    </div>
+
+
+    <!-- DETECTION RESULT -->
+
+    <div class="card result-heading">
+
+        {% if result == "Potentially Fake" %}
+
+            <h2 class="fake">
+                ⚠ {{ result }}
+            </h2>
+
+            <p>
+                The AI model detected patterns that may indicate
+                manipulated video content.
+            </p>
+
+        {% else %}
+
+            <h2 class="real">
+                ✓ {{ result }}
+            </h2>
+
+            <p>
+                The AI model did not detect strong patterns
+                associated with manipulated video content.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- DETECTION ANALYSIS -->
+
+    <div class="card">
+
+        <h2 class="section-title">
+            Detection Analysis
+        </h2>
+
+        <div class="details">
+
+            <div class="detail-box">
+
+                <p>Model Confidence</p>
+
+                <h3>{{ confidence }}%</h3>
+
+            </div>
+
+            <div class="detail-box">
+
+                <p>Reliability Level</p>
+
+                <h3>{{ reliability }}</h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- PROBABILITY ANALYSIS -->
+
+    <div class="card">
+
+        <h2 class="section-title">
+            Probability Analysis
+        </h2>
+
+
+        <!-- REAL PROBABILITY -->
+
+        <div class="metric">
+
+            <div class="metric-header">
+
+                <span>Real Probability</span>
+
+                <strong>{{ real_probability }}%</strong>
+
+            </div>
+
+            <div class="bar">
+
+                <div
+                    class="bar-fill real-bar"
+                    data-probability="{{ real_probability }}">
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- FAKE PROBABILITY -->
+
+        <div class="metric">
+
+            <div class="metric-header">
+
+                <span>Fake Probability</span>
+
+                <strong>{{ fake_probability }}%</strong>
+
+            </div>
+
+            <div class="bar">
+
+                <div
+                    class="bar-fill fake-bar"
+                    data-probability="{{ fake_probability }}">
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- VIDEO INFORMATION -->
+
+    <div class="card">
+
+        <h2 class="section-title">
+            Video Information
+        </h2>
+
+        <div class="details">
+
+            <div class="detail-box">
+
+                <p>Frames Analysed</p>
+
+                <h3>{{ frames_analyzed }}</h3>
+
+            </div>
+
+            <div class="detail-box">
+
+                <p>Total Video Frames</p>
+
+                <h3>{{ total_frames }}</h3>
+
+            </div>
+
+            <div class="detail-box">
+
+                <p>Video FPS</p>
+
+                <h3>{{ fps }}</h3>
+
+            </div>
+
+            <div class="detail-box">
+
+                <p>Analysis Date</p>
+
+                <h3>
+                    {{ analysis_date if analysis_date is defined else "Completed" }}
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- AI-GENERATED EXPLANATION -->
+
+    {% if ai_explanation is defined and ai_explanation %}
+
+        <div class="card">
+
+            <h2 class="section-title">
+                AI-Generated Explanation
+            </h2>
+
+            <div class="explanation">
+                {{ ai_explanation }}
+            </div>
+
+        </div>
+
+    {% elif explanation is defined and explanation %}
+
+        <div class="card">
+
+            <h2 class="section-title">
+                AI-Generated Explanation
+            </h2>
+
+            <div class="explanation">
+                {{ explanation }}
+            </div>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- DISCLAIMER -->
+
+    <p class="note">
+
+        Note: These probabilities are model outputs, not verified
+        real-world probabilities. Deepfake detection can produce
+        incorrect results. Always interpret the analysis with caution.
+
+    </p>
+
+
+    <!-- BUTTONS -->
+
+    <div class="buttons">
+
+        <a
+            href="{{ url_for('video_detection') }}"
+            class="btn primary">
+
+            Analyse Another Video
+
+        </a>
+
+        <a
+            href="{{ url_for('dashboard') }}"
+            class="btn secondary">
+
+            Back to Dashboard
+
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- PROBABILITY BAR ANIMATION -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const bars = document.querySelectorAll(".bar-fill");
+
+    bars.forEach(function (bar) {
+
+        const probability = parseFloat(
+            bar.dataset.probability
+        );
+
+        if (!isNaN(probability)) {
+
+            const safeProbability = Math.min(
+                100,
+                Math.max(0, probability)
+            );
+
+            bar.style.width = safeProbability + "%";
+
+        }
+
+    });
+
+});
+
+</script>
+
+</body>
+
+</html>
