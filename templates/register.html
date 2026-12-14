@@ -1,41 +1,75 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Register | TruthLens AI</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head><body><nav class="navbar">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<nav class="navbar">
     <h2>🛡 TruthLens AI</h2>
     <a href="/">Home</a>
-</nav><section class="auth-container"><div class="auth-box">
+</nav>
 
-    <h1>TruthLens <span>AI</span></h1>
-    <h2>Create Account</h2>
-    <p>Join TruthLens AI today</p>
+<section class="auth-container">
 
-    <form action="/register" method="POST">
+    <div class="auth-box">
 
-        <input type="text" name="name"
-               placeholder="Full Name" required>
+        <h1>TruthLens <span>AI</span></h1>
 
-        <input type="email" name="email"
-               placeholder="Email Address" required>
+        <h2>Create Account</h2>
 
-        <input type="password" name="password"
-               placeholder="Create Password" required>
+        <p>Join TruthLens AI today</p>
 
-        <input type="password" name="confirm_password"
-               placeholder="Confirm Password" required>
+        <form action="{{ url_for('register') }}" method="POST">
 
-        <button type="submit">Create Account</button>
+            <input
+                type="text"
+                name="username"
+                placeholder="Full Name"
+                required
+            >
 
-    </form>
+            <input
+                type="email"
+                name="email"
+                placeholder="Email Address"
+                required
+            >
 
-    <p>Already have an account?
-        <a href="/login">Login</a>
-    </p>
+            <input
+                type="password"
+                name="password"
+                placeholder="Create Password"
+                required
+            >
 
-</div>
+            <input
+                type="password"
+                name="confirm_password"
+                placeholder="Confirm Password"
+                required
+            >
 
-</section></body>
+            <button type="submit">Create Account</button>
+
+        </form>
+
+        <p>
+            Already have an account?
+            <a href="{{ url_for('login') }}">Login</a>
+        </p>
+
+    </div>
+
+</section>
+
+</body>
 </html>
