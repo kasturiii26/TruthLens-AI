@@ -66,14 +66,14 @@ AUDIO_EXTENSIONS = {"wav", "mp3", "flac", "ogg", "m4a"}
 # ==========================================
 
 def get_db_connection():
-
     return mysql.connector.connect(
-        host="localhost",
-        user="root",
+        host=os.getenv("DB_HOST"),
+        port=int(os.getenv("DB_PORT", 4000)),
+        user=os.getenv("DB_USER"),
         password=os.getenv("DB_PASSWORD"),
-        database="truthlens_ai"
+        database=os.getenv("DB_NAME", "truthlens_ai"),
+        ssl_verify_cert=True
     )
-
 
 # ==========================================
 # SAVE DETECTION HISTORY
