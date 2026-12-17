@@ -30,7 +30,7 @@ from detection.ai_explainer import (
 
 
 # ==========================================
-# LOAD ENVIRONMENT VARIABLES
+# ENVIRONMENT CONFIGURATION
 # ==========================================
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -47,7 +47,7 @@ app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY")
 
 if not app.secret_key:
-    raise RuntimeError("FLASK_SECRET_KEY is missing from .env")
+    raise RuntimeError("FLASK_SECRET_KEY is missing.")
 
 UPLOAD_FOLDER = os.path.join(BASE_DIR, "uploads")
 
@@ -66,6 +66,21 @@ AUDIO_EXTENSIONS = {"wav", "mp3", "flac", "ogg", "m4a"}
 # ==========================================
 
 def get_db_connection():
+
+    required_variables = [
+        "DB_HOST",
+        "DB_USER",
+        "DB_PASSWORD",
+        "DB_NAME"
+    ]
+
+    for variable in required_variables:
+
+        if not os.getenv(variable):
+            raise RuntimeError(
+                f"Database environment variable {variable} is missing."
+            )
+
     return mysql.connector.connect(
         host=os.getenv("DB_HOST"),
         port=int(os.getenv("DB_PORT", 4000)),
@@ -74,6 +89,30 @@ def get_db_connection():
         database=os.getenv("DB_NAME", "truthlens_ai"),
         ssl_verify_cert=True
     )
+
+
+# ==========================================
+# DATABASE CLEANUP
+# ==========================================
+
+def close_database(conn=None, cursor=None):
+
+    try:
+
+        if cursor:
+            cursor.close()
+
+    except Exception as error:
+        print("CURSOR CLOSE ERROR:", error)
+
+    try:
+
+        if conn and conn.is_connected():
+            conn.close()
+
+    except Exception as error:
+        print("DATABASE CLOSE ERROR:", error)
+
 
 # ==========================================
 # SAVE DETECTION HISTORY
@@ -97,7 +136,7 @@ def save_detection_history(
     try:
 
         if user_id is None:
-            raise ValueError("A valid user ID is required")
+            raise ValueError("Valid user ID is required.")
 
         conn = get_db_connection()
         cursor = conn.cursor()
@@ -139,26 +178,25 @@ def save_detection_history(
 
         return True
 
-    except (mysql.connector.Error, ValueError, TypeError) as error:
+    except Exception as error:
 
         print("HISTORY SAVE ERROR:", error)
 
         if conn:
-            conn.rollback()
+            try:
+                conn.rollback()
+            except Exception:
+                pass
 
         return False
 
     finally:
 
-        if cursor:
-            cursor.close()
-
-        if conn and conn.is_connected():
-            conn.close()
+        close_database(conn, cursor)
 
 
 # ==========================================
-# GET DETECTION STATISTICS
+# DETECTION STATISTICS
 # ==========================================
 
 def get_detection_statistics(user_id):
@@ -178,6 +216,7 @@ def get_detection_statistics(user_id):
     try:
 
         conn = get_db_connection()
+
         cursor = conn.cursor(dictionary=True)
 
         cursor.execute(
@@ -243,23 +282,16 @@ def get_detection_statistics(user_id):
         if result:
 
             for key in statistics:
+
                 statistics[key] = int(result[key] or 0)
 
-        print("\n========== DETECTION STATISTICS ==========")
-        print(statistics)
-        print("==========================================\n")
-
-    except mysql.connector.Error as error:
+    except Exception as error:
 
         print("STATISTICS ERROR:", error)
 
     finally:
 
-        if cursor:
-            cursor.close()
-
-        if conn and conn.is_connected():
-            conn.close()
+        close_database(conn, cursor)
 
     return statistics
 
@@ -271,7 +303,8 @@ def get_detection_statistics(user_id):
 def check_extension(filename, allowed_extensions):
 
     return (
-        "." in filename
+        bool(filename)
+        and "." in filename
         and filename.rsplit(".", 1)[1].lower()
         in allowed_extensions
     )
@@ -290,7 +323,7 @@ def allowed_audio(filename):
 
 
 # ==========================================
-# FILE SIZE FORMAT
+# FILE SIZE
 # ==========================================
 
 def get_file_size(path, unit="KB"):
@@ -319,7 +352,7 @@ def get_reliability(confidence):
 
 
 # ==========================================
-# HOME PAGE
+# HOME
 # ==========================================
 
 @app.route("/")
@@ -337,12 +370,36 @@ def register():
 
     if request.method == "POST":
 
-        username = request.form.get("username", "").strip()
-        email = request.form.get("email", "").strip()
+        username = request.form.get(
+            "username", ""
+        ).strip()
+
+        email = request.form.get(
+            "email", ""
+        ).strip().lower()
+
         password = request.form.get("password", "")
 
+        confirm_password = request.form.get(
+            "confirm_password", ""
+        )
+
         if not username or not email or not password:
+
             flash("Please fill in all fields!")
+
+            return redirect(url_for("register"))
+
+        if password != confirm_password:
+
+            flash("Passwords do not match!")
+
+            return redirect(url_for("register"))
+
+        if len(password) < 8:
+
+            flash("Password must contain at least 8 characters.")
+
             return redirect(url_for("register"))
 
         hashed_password = generate_password_hash(password)
@@ -353,6 +410,7 @@ def register():
         try:
 
             conn = get_db_connection()
+
             cursor = conn.cursor()
 
             cursor.execute(
@@ -373,15 +431,14 @@ def register():
 
             print("REGISTRATION ERROR:", error)
 
-            flash("Registration failed. Email may already exist.")
+            flash(
+                "Registration failed. Please check your email "
+                "or try again."
+            )
 
         finally:
 
-            if cursor:
-                cursor.close()
-
-            if conn and conn.is_connected():
-                conn.close()
+            close_database(conn, cursor)
 
     return render_template("register.html")
 
@@ -395,7 +452,10 @@ def login():
 
     if request.method == "POST":
 
-        email = request.form.get("email", "").strip()
+        email = request.form.get(
+            "email", ""
+        ).strip().lower()
+
         password = request.form.get("password", "")
 
         conn = None
@@ -418,32 +478,31 @@ def login():
                 user["password"], password
             ):
 
+                session.clear()
+
                 session["user_id"] = user["id"]
+
                 session["username"] = user["username"]
 
                 return redirect(url_for("dashboard"))
 
             flash("Invalid email or password!")
 
-        except mysql.connector.Error as error:
+        except Exception as error:
 
-            print("LOGIN DATABASE ERROR:", error)
+            print("LOGIN ERROR:", error)
 
-            flash("Database connection failed.")
+            flash("Unable to login. Please try again.")
 
         finally:
 
-            if cursor:
-                cursor.close()
-
-            if conn and conn.is_connected():
-                conn.close()
+            close_database(conn, cursor)
 
     return render_template("login.html")
 
 
 # ==========================================
-# DASHBOARD WITH STATISTICS
+# DASHBOARD
 # ==========================================
 
 @app.route("/dashboard")
@@ -486,19 +545,25 @@ def detect_image():
         return redirect(url_for("login"))
 
     if "image" not in request.files:
+
         flash("Please select an image!")
+
         return redirect(url_for("image_detection"))
 
     image = request.files["image"]
 
     if image.filename == "":
+
         flash("No image selected!")
+
         return redirect(url_for("image_detection"))
 
     original_name = secure_filename(image.filename)
 
     if not allowed_image(original_name):
+
         flash("Only JPG, JPEG and PNG images are allowed!")
+
         return redirect(url_for("image_detection"))
 
     try:
@@ -514,12 +579,20 @@ def detect_image():
 
         image.save(image_path)
 
+        # Verify image integrity
+
         with Image.open(image_path) as img:
             img.verify()
 
+        # Extract image information
+
         with Image.open(image_path) as img:
+
             image_width, image_height = img.size
+
             image_format = img.format or extension.upper()
+
+        # Run image detection model
 
         prediction = predict_image(image_path)
 
@@ -532,13 +605,20 @@ def detect_image():
         )
 
         if fake_probability > real_probability:
+
             result = "Potentially Fake"
+
             confidence = fake_probability
+
         else:
+
             result = "Potentially Real"
+
             confidence = real_probability
 
         confidence = round(confidence, 2)
+
+        # Generate AI explanation
 
         explanation = generate_ai_explanation(
             result=result,
@@ -546,6 +626,8 @@ def detect_image():
             real_probability=real_probability,
             fake_probability=fake_probability
         )
+
+        # Save history
 
         save_detection_history(
             user_id=session["user_id"],
@@ -568,14 +650,6 @@ def detect_image():
         reliability, reliability_color = get_reliability(
             confidence
         )
-
-        print("\n========== TRUTHLENS IMAGE RESULT ==========")
-        print("PREDICTION:", result)
-        print("CONFIDENCE:", confidence, "%")
-        print("REAL PROBABILITY:", real_probability, "%")
-        print("FAKE PROBABILITY:", fake_probability, "%")
-        print("RELIABILITY:", reliability)
-        print("============================================\n")
 
         return render_template(
             "image_result.html",
@@ -607,7 +681,10 @@ def detect_image():
 # VIDEO DETECTION PAGE
 # ==========================================
 
-@app.route("/video-detection", endpoint="video_detection")
+@app.route(
+    "/video-detection",
+    endpoint="video_detection"
+)
 def video_detection():
 
     if "user_id" not in session:
@@ -617,7 +694,7 @@ def video_detection():
 
 
 # ==========================================
-# VIDEO DEEPFAKE DETECTION
+# VIDEO DETECTION
 # ==========================================
 
 @app.route("/detect-video", methods=["POST"])
@@ -627,19 +704,25 @@ def detect_video_route():
         return redirect(url_for("login"))
 
     if "video" not in request.files:
+
         flash("Please select a video!")
+
         return redirect(url_for("video_detection"))
 
     video = request.files["video"]
 
     if video.filename == "":
+
         flash("No video selected!")
+
         return redirect(url_for("video_detection"))
 
     original_name = secure_filename(video.filename)
 
     if not allowed_video(original_name):
+
         flash("Only MP4, AVI, MOV, MKV and WEBM videos are allowed!")
+
         return redirect(url_for("video_detection"))
 
     try:
@@ -654,6 +737,8 @@ def detect_video_route():
         )
 
         video.save(video_path)
+
+        # Run video detection model
 
         prediction = detect_video(video_path)
 
@@ -672,8 +757,12 @@ def detect_video_route():
         )
 
         frames_analyzed = prediction["frames_analyzed"]
+
         total_frames = prediction["total_frames"]
+
         fps = prediction["fps"]
+
+        # Generate AI explanation
 
         explanation = generate_video_explanation(
             result=result,
@@ -683,6 +772,8 @@ def detect_video_route():
             frames_analyzed=frames_analyzed,
             total_frames=total_frames
         )
+
+        # Save history
 
         save_detection_history(
             user_id=session["user_id"],
@@ -705,17 +796,6 @@ def detect_video_route():
         reliability, reliability_color = get_reliability(
             confidence
         )
-
-        print("\n========== TRUTHLENS VIDEO RESULT ==========")
-        print("PREDICTION:", result)
-        print("CONFIDENCE:", confidence, "%")
-        print("REAL PROBABILITY:", real_probability, "%")
-        print("FAKE PROBABILITY:", fake_probability, "%")
-        print("RELIABILITY:", reliability)
-        print("FRAMES ANALYSED:", frames_analyzed)
-        print("TOTAL FRAMES:", total_frames)
-        print("VIDEO FPS:", fps)
-        print("============================================\n")
 
         return render_template(
             "video_result.html",
@@ -757,7 +837,7 @@ def audio_detection():
 
 
 # ==========================================
-# AUDIO DEEPFAKE DETECTION
+# AUDIO DETECTION
 # ==========================================
 
 @app.route("/detect-audio", methods=["POST"])
@@ -767,19 +847,25 @@ def detect_audio_route():
         return redirect(url_for("login"))
 
     if "audio" not in request.files:
+
         flash("Please select an audio file!")
+
         return redirect(url_for("audio_detection"))
 
     audio = request.files["audio"]
 
     if audio.filename == "":
+
         flash("No audio file selected!")
+
         return redirect(url_for("audio_detection"))
 
     original_name = secure_filename(audio.filename)
 
     if not allowed_audio(original_name):
+
         flash("Only WAV, MP3, FLAC, OGG and M4A files are allowed!")
+
         return redirect(url_for("audio_detection"))
 
     try:
@@ -795,11 +881,16 @@ def detect_audio_route():
 
         audio.save(audio_path)
 
+        # Run audio detection model
+
         prediction = detect_audio(audio_path)
 
-        if prediction["status"] == "error":
+        if prediction.get("status") == "error":
 
-            print("AUDIO MODEL ERROR:", prediction["message"])
+            print(
+                "AUDIO MODEL ERROR:",
+                prediction.get("message")
+            )
 
             flash("Audio analysis failed. Please try another file.")
 
@@ -808,6 +899,7 @@ def detect_audio_route():
         result = prediction["result"]
 
         fake_score = float(prediction["fake_score"])
+
         real_score = float(prediction["real_score"])
 
         confidence = max(fake_score, real_score)
@@ -815,12 +907,15 @@ def detect_audio_route():
         reliability = prediction["reliability"]
 
         if reliability == "High":
+
             reliability_color = "green"
 
         elif reliability == "Moderate":
+
             reliability_color = "orange"
 
         else:
+
             reliability_color = "red"
 
         file_size = get_file_size(audio_path)
@@ -829,12 +924,16 @@ def detect_audio_route():
             "%d %B %Y, %I:%M %p"
         )
 
+        # Generate AI explanation
+
         explanation = generate_audio_explanation(
             result=result,
             confidence=confidence,
             real_probability=real_score,
             fake_probability=fake_score
         )
+
+        # Save history
 
         save_detection_history(
             user_id=session["user_id"],
@@ -847,13 +946,6 @@ def detect_audio_route():
             fake_probability=fake_score,
             explanation=explanation
         )
-
-        print("\n========== TRUTHLENS AUDIO RESULT ==========")
-        print("PREDICTION:", result)
-        print("FAKE SCORE:", fake_score, "%")
-        print("REAL SCORE:", real_score, "%")
-        print("RELIABILITY:", reliability)
-        print("============================================\n")
 
         return render_template(
             "audio_result.html",
@@ -914,7 +1006,7 @@ def history():
             history_records=history_records
         )
 
-    except mysql.connector.Error as error:
+    except Exception as error:
 
         print("HISTORY FETCH ERROR:", error)
 
@@ -924,27 +1016,58 @@ def history():
 
     finally:
 
-        if cursor:
-            cursor.close()
-
-        if conn and conn.is_connected():
-            conn.close()
+        close_database(conn, cursor)
 
 
 # ==========================================
-# SERVE UPLOADED FILES
+# SERVE UPLOADED FILES SECURELY
 # ==========================================
 
-@app.route("/uploads/<filename>")
+@app.route("/uploads/<filename>", endpoint="uploaded_image")
 def uploaded_image(filename):
 
     if "user_id" not in session:
         return redirect(url_for("login"))
 
-    return send_from_directory(
-        app.config["UPLOAD_FOLDER"],
-        filename
-    )
+    conn = None
+    cursor = None
+
+    try:
+
+        conn = get_db_connection()
+
+        cursor = conn.cursor()
+
+        cursor.execute(
+            """
+            SELECT id
+            FROM detection_history
+            WHERE stored_file = %s
+            AND user_id = %s
+            LIMIT 1
+            """,
+            (filename, session["user_id"])
+        )
+
+        record = cursor.fetchone()
+
+        if not record:
+            return "File not found or access denied.", 404
+
+        return send_from_directory(
+            app.config["UPLOAD_FOLDER"],
+            filename
+        )
+
+    except Exception as error:
+
+        print("UPLOAD ACCESS ERROR:", error)
+
+        return "Unable to access file.", 500
+
+    finally:
+
+        close_database(conn, cursor)
 
 
 # ==========================================
@@ -960,7 +1083,7 @@ def logout():
 
 
 # ==========================================
-# FILE TOO LARGE ERROR
+# FILE SIZE ERROR
 # ==========================================
 
 @app.errorhandler(413)
@@ -968,7 +1091,9 @@ def file_too_large(error):
 
     flash("File is too large! Maximum upload size is 100 MB.")
 
-    return redirect(request.referrer or url_for("dashboard"))
+    return redirect(
+        request.referrer or url_for("dashboard")
+    )
 
 
 # ==========================================
@@ -978,7 +1103,9 @@ def file_too_large(error):
 if __name__ == "__main__":
 
     print("\n========== TRUTHLENS AI ROUTES ==========")
+
     print(app.url_map)
+
     print("=========================================\n")
 
     app.run(
